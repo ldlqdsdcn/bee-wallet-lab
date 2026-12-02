@@ -5,6 +5,7 @@ import { IPC_EVENT } from '@shared/ipc'
 import { on, walletApi } from '../lib/bridge'
 import { useWalletStore } from '../store/walletStore'
 import { Button, Field } from './ui'
+import { WalletAddressSearch } from './WalletAddressSearch'
 import { useT } from '../i18n'
 
 const PAGE_SIZE = 30
@@ -152,7 +153,7 @@ function WalletPickerDialog({
           </button>
         </div>
 
-        <div className="px-4 pt-3">
+        <div className="space-y-3 px-4 pt-3">
           <Field
             label={t('wallet.searchName')}
             placeholder={t('wallet.searchPlaceholder')}
@@ -160,9 +161,10 @@ function WalletPickerDialog({
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
-          <p className="mt-1 text-[11px] text-ink-600">
+          <p className="text-[11px] text-ink-600">
             {t('wallet.pageSummary', { total, size: PAGE_SIZE })}
           </p>
+          <WalletAddressSearch compact onSwitched={onClose} />
         </div>
 
         {error ? <p className="px-4 pt-2 text-xs text-red-300">{error}</p> : null}

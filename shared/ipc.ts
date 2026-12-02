@@ -46,6 +46,7 @@ export const IPC = {
   walletSetDefault: 'wallet:setDefault',
   walletSetAuthWallet: 'wallet:setAuthWallet',
   walletRemove: 'wallet:remove',
+  walletLookupAddress: 'wallet:lookupAddress',
 
   /* 账户 */
   accountList: 'account:list',

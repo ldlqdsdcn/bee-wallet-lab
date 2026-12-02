@@ -107,6 +107,21 @@ export function findAccountByAddress(
   )
 }
 
+const ADDRESS_LOOKUP_LIMIT = 20
+
+export function findAccountRowsByAddress(address: string): AccountRow[] {
+  const needle = address.trim().toLowerCase()
+  if (!needle) return []
+  return getDatabase()
+    .prepare<[string], AccountRow>(
+      `SELECT * FROM accounts
+       WHERE wallet_id IS NOT NULL AND lower(address) = ?
+       ORDER BY wallet_id, wallet_type, network_scope, address_index
+       LIMIT ${ADDRESS_LOOKUP_LIMIT}`,
+    )
+    .all(needle)
+}
+
 export function insertAccount(input: {
   id: string
   walletId: string | null

@@ -14,6 +14,7 @@ import type {
   MnemonicDraft,
   WalletPickerPage,
   WalletPickerQuery,
+  WalletAddressHit,
   WalletSummary,
 } from '../../../shared/types'
 import { handle, broadcast, invalidArg, requireObject, requireString } from './registry'

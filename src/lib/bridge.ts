@@ -103,6 +103,7 @@ import type {
   RpcPingResult,
   WalletPickerPage,
   WalletPickerQuery,
+  WalletAddressHit,
   WalletSummary,
 } from '@shared/types'
 

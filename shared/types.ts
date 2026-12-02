@@ -61,6 +61,22 @@ export interface WalletPickerPage {
   currencyCode: string
 }
 
+/** 按地址在本地钱包中查找的结果：主账户或分层派生地址。 */
+export interface WalletAddressHit {
+  walletId: string
+  walletName: string
+  isCurrent: boolean
+  source: 'account' | 'hd'
+  address: string
+  walletType: WalletType
+  networkScope: NetworkScope
+  addressType: BitcoinAddressType | null
+  label: string | null
+  accountId: string | null
+  hdKeyId: string | null
+  addressIndex: number
+}
+
 export interface AccountRecord {
   id: string
   walletId: string | null

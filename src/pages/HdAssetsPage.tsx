@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import type { AddressPortfolio, BitcoinAddressType, HdKeyRecord, NetworkRecord } from '@shared/types'
 import { accountApi, portfolioApi } from '../lib/bridge'
 import { Alert, Button, Card } from '../components/ui'
@@ -31,6 +31,7 @@ function hdQuery(walletId: string, network: NetworkRecord, addressType: BitcoinA
 export default function HdAssetsPage() {
   const t = useT()
   const navigate = useNavigate()
+  const location = useLocation()
   const current = useWalletStore((s) => s.current)
   const currentId = useWalletStore((s) => s.currentId)
   const networks = useNetworkStore((s) => s.networks)
@@ -41,6 +42,9 @@ export default function HdAssetsPage() {
   const [quotes, setQuotes] = useState<Record<string, AddressPortfolio>>({})
   const [query, setQuery] = useState('')
   const [page, setPage] = useState(1)
+  const highlightAddress = ((location.state as { highlightAddress?: string } | null)?.highlightAddress ?? '')
+    .trim()
+    .toLowerCase()
   const [error, setError] = useState<string | null>(null)
   const [loadingList, setLoadingList] = useState(false)
   const [loadingQuotes, setLoadingQuotes] = useState(false)
@@ -71,6 +75,12 @@ export default function HdAssetsPage() {
       alive = false
     }
   }, [currentId, network, addressType])
+
+  useEffect(() => {
+    const state = location.state as { highlightAddress?: string; addressType?: BitcoinAddressType } | null
+    if (state?.highlightAddress) setQuery(state.highlightAddress)
+    if (state?.addressType) setAddressType(state.addressType)
+  }, [location.state])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -209,7 +219,14 @@ export default function HdAssetsPage() {
                 const quote = quotes[row.address.toLowerCase()]
                 const amount = quote?.totalCurrency
                 return (
-                  <li key={row.id} className="flex items-center gap-3 py-3">
+                  <li
+                    key={row.id}
+                    className={`flex items-center gap-3 py-3 ${
+                      highlightAddress && row.address.toLowerCase() === highlightAddress
+                        ? 'rounded-lg bg-ink-800 px-2'
+                        : ''
+                    }`}
+                  >
                     <div className="min-w-0 flex-1">
                       <p className="break-all font-mono text-sm text-ink-200">{row.address}</p>
                       <p className="mt-1 text-xs text-ink-500">

@@ -10,6 +10,7 @@ import type {
 } from '@shared/types'
 import { accountApi, walletApi } from '../lib/bridge'
 import { Alert, Button, Card, Field, Modal, Select, TextArea } from '../components/ui'
+import { WalletAddressSearch } from '../components/WalletAddressSearch'
 import { shorten, walletTypeLabel } from '../lib/format'
 import { useT } from '../i18n'
 import { useWalletStore } from '../store/walletStore'
@@ -76,7 +77,8 @@ export default function WalletsPage() {
   const load = useCallback(async (walletId?: string) => {
     const list = await walletApi.list()
     setWallets(list)
-    const keep = walletId ?? selectedId
+    const fromLookup = (location.state as { selectWalletId?: string } | null)?.selectWalletId
+    const keep = walletId ?? fromLookup ?? selectedId
     const nextId =
       (keep && list.some((item) => item.id === keep) ? keep : null) ??
       list.find((item) => item.isDefault)?.id ??
@@ -85,15 +87,19 @@ export default function WalletsPage() {
     setSelectedId(nextId)
     setAccounts(nextId ? await accountApi.list(nextId) : [])
     void reloadCurrent()
-  }, [reloadCurrent, selectedId])
+  }, [location.state, reloadCurrent, selectedId])
 
   useEffect(() => {
     void load().catch((err) => setError(err instanceof Error ? err.message : String(err)))
   }, [load])
 
   useEffect(() => {
-    const state = location.state as { wizard?: Wizard; backup?: boolean } | null
+    const state = location.state as { wizard?: Wizard; backup?: boolean; selectWalletId?: string } | null
     if (state?.wizard === 'create' || state?.wizard === 'import') setWizard(state.wizard)
+    if (state?.selectWalletId) {
+      setSelectedId(state.selectWalletId)
+      void accountApi.list(state.selectWalletId).then(setAccounts).catch(() => undefined)
+    }
   }, [location.state])
 
   useEffect(() => {
@@ -140,6 +146,11 @@ export default function WalletsPage() {
   }
 
   const selected = wallets.find((item) => item.id === selectedId) ?? null
+  const highlightAddress = (
+    (location.state as { highlightAddress?: string } | null)?.highlightAddress ?? ''
+  )
+    .trim()
+    .toLowerCase()
 
   return (
     <div className="mx-auto max-w-5xl space-y-5">
@@ -157,6 +168,12 @@ export default function WalletsPage() {
       </div>
 
       {wizard === 'idle' ? <Alert>{error}</Alert> : null}
+
+      {wizard === 'idle' ? (
+        <Card>
+          <WalletAddressSearch />
+        </Card>
+      ) : null}
 
       {wizard === 'create' || wizard === 'confirm' ? (
         <Modal
@@ -517,7 +534,14 @@ export default function WalletsPage() {
           ) : (
             <ul className="divide-y divide-ink-700">
               {accounts.map((account) => (
-                <li key={account.id} className="flex items-center gap-3 py-3">
+                <li
+                  key={account.id}
+                  className={`flex items-center gap-3 py-3 ${
+                    highlightAddress && account.address.toLowerCase() === highlightAddress
+                      ? 'rounded-lg bg-ink-800 px-2'
+                      : ''
+                  }`}
+                >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <span className="text-sm text-ink-200">{account.label || t('wallets.unnamed')}</span>

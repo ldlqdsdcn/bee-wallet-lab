@@ -160,6 +160,21 @@ export function findHdKeyByAddress(walletId: string, address: string): HdKeyRow 
   )
 }
 
+const ADDRESS_LOOKUP_LIMIT = 20
+
+export function findHdKeyRowsByAddress(address: string): HdKeyRow[] {
+  const needle = address.trim().toLowerCase()
+  if (!needle) return []
+  return getDatabase()
+    .prepare<[string], HdKeyRow>(
+      `SELECT * FROM hd_keys
+       WHERE lower(address) = ?
+       ORDER BY wallet_id, wallet_type, network_scope, address_index
+       LIMIT ${ADDRESS_LOOKUP_LIMIT}`,
+    )
+    .all(needle)
+}
+
 export function decryptHdPrivateKey(row: HdKeyRow): string {
   return decryptWithVault(row.encrypted_private_key, aadOf(row.id))
 }

@@ -543,6 +543,16 @@ const migrations: Migration[] = [
       `)
     },
   },
+  {
+    version: 18,
+    description: 'lookup local wallets by account or HD address',
+    up: (db) => {
+      db.exec(`
+        CREATE INDEX IF NOT EXISTS idx_accounts_address_lc ON accounts(lower(address));
+        CREATE INDEX IF NOT EXISTS idx_hd_keys_address_lc ON hd_keys(lower(address));
+      `)
+    },
+  },
 ]
 
 export const LATEST_SCHEMA_VERSION = migrations[migrations.length - 1].version
