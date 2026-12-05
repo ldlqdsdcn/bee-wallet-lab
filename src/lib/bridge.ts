@@ -184,6 +184,7 @@ export const walletApi = {
   setAuthWallet: (walletId: string) => call<WalletSummary>(IPC.walletSetAuthWallet, { walletId }),
   remove: (walletId: string, password: string) =>
     call<true>(IPC.walletRemove, { walletId, password }),
+  lookupAddress: (address: string) => call<WalletAddressHit[]>(IPC.walletLookupAddress, { address }),
 }
 
 export const accountApi = {

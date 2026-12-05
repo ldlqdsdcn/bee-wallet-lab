@@ -18,6 +18,7 @@ import type {
   WalletSummary,
 } from '../../../shared/types'
 import { handle, broadcast, invalidArg, requireObject, requireString } from './registry'
+import { lookupWalletsByAddress } from '../wallets/lookup'
 import * as wallets from '../wallets/service'
 
 export function registerWalletIpc(): void {
@@ -86,6 +87,10 @@ export function registerWalletIpc(): void {
         requireString(arg?.password, 'password'),
       ),
     ),
+  )
+
+  handle<{ address: string }, WalletAddressHit[]>(IPC.walletLookupAddress, (arg) =>
+    lookupWalletsByAddress(requireString(arg?.address, 'address')),
   )
 
   handle<{ walletId?: string }, AccountRecord[]>(IPC.accountList, (arg) =>
