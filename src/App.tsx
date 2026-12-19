@@ -5,6 +5,7 @@ import LockScreen from './pages/LockScreen'
 import SettingsPage from './pages/SettingsPage'
 import AddressBookPage from './pages/AddressBookPage'
 import HomePage from './pages/HomePage'
+import OverviewPage from './pages/OverviewPage'
 import WalletsPage from './pages/WalletsPage'
 import HdDerivePage from './pages/HdDerivePage'
 import HdAssetsPage, { HdAssetDetailPage } from './pages/HdAssetsPage'
@@ -85,6 +86,7 @@ export default function App() {
         <Routes>
           <Route element={<AppShell />}>
             <Route index element={<HomePage />} />
+            <Route path="overview" element={<OverviewPage />} />
             <Route path="wallets" element={<WalletsPage />} />
             <Route path="hd" element={<HdDerivePage />} />
             <Route path="hd-assets/:keyId" element={<HdAssetDetailPage />} />

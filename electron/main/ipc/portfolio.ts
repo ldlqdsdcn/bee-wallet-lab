@@ -1,7 +1,13 @@
 import { IPC, IPC_EVENT } from '../../../shared/ipc'
-import type { AddressPortfolio, AssetEntry, PortfolioSnapshot, TokenBalanceRow } from '../../../shared/types'
+import type { AddressPortfolio, AssetEntry, PortfolioOverview, PortfolioSnapshot, TokenBalanceRow } from '../../../shared/types'
 import { handle, broadcast, requireString } from './registry'
-import { getAccountPortfolio, getAddressPortfolios, getPortfolioSnapshot, getTokenBalances } from '../portfolio/service'
+import {
+  getAccountPortfolio,
+  getAddressPortfolios,
+  getPortfolioOverview,
+  getPortfolioSnapshot,
+  getTokenBalances,
+} from '../portfolio/service'
 import { saveSettings } from '../db/repos/metaRepo'
 
 export function registerPortfolioIpc(): void {
@@ -36,4 +42,6 @@ export function registerPortfolioIpc(): void {
       addresses: Array.isArray(arg?.addresses) ? arg.addresses.map(String) : [],
     }),
   )
+
+  handle<void, PortfolioOverview>(IPC.portfolioOverview, () => getPortfolioOverview())
 }

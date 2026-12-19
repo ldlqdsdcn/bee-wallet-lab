@@ -86,6 +86,7 @@ export const IPC = {
   portfolioAccount: 'portfolio:account',
   portfolioTokenBalances: 'portfolio:tokenBalances',
   portfolioAddresses: 'portfolio:addresses',
+  portfolioOverview: 'portfolio:overview',
 
   /* 波场能量 / 带宽 */
   energyResources: 'energy:resources',

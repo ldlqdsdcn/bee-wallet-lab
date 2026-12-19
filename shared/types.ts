@@ -495,6 +495,31 @@ export interface PortfolioSnapshot {
   priceError?: string | null
 }
 
+/** 当前钱包在一条网络上的余额汇总 */
+export interface PortfolioNetworkSummary {
+  networkPk: string
+  networkName: string
+  walletType: WalletType
+  networkScope: NetworkScope
+  chainId: string
+  icon: string | null
+  totalCurrency: string | null
+  entries: AssetEntry[]
+  offline: boolean
+  error: string | null
+}
+
+/** 当前钱包跨全部网络、全部代币的资产汇总 */
+export interface PortfolioOverview {
+  currencyCode: string
+  /** 主网法币合计。测试网不计入，避免把测试币算进总资产 */
+  totalCurrency: string | null
+  testnetTotalCurrency: string | null
+  networks: PortfolioNetworkSummary[]
+  offline: boolean
+  priceError: string | null
+}
+
 /** 某个分层地址在当前网络上的代币余额 + 法币合计 */
 export interface AddressPortfolio {
   address: string

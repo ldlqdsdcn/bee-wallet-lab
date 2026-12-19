@@ -38,6 +38,7 @@ import type {
   NetworkRecord,
   NetworkUpsertInput,
   PortfolioSnapshot,
+  PortfolioOverview,
   AssetEntry,
   ProxyCreateInput,
   ProxyListState,
@@ -230,6 +231,7 @@ export const portfolioApi = {
     call<TokenBalanceRow[]>(IPC.portfolioTokenBalances, input),
   addresses: (networkPk: string, addresses: string[]) =>
     call<AddressPortfolio[]>(IPC.portfolioAddresses, { networkPk, addresses }),
+  overview: () => call<PortfolioOverview>(IPC.portfolioOverview),
 }
 
 export const tokenApi = {

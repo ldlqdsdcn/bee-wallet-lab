@@ -13,6 +13,7 @@ export const navigationGroups: NavigationGroup[] = [
     id: 'assets', key: 'nav.group.assets', menuKey: 'menu.transactions',
     items: [
       { to: '/', key: 'nav.home' },
+      { to: '/overview', key: 'nav.overview' },
       { to: '/transfer', key: 'nav.transfer' },
       { to: '/swap', key: 'nav.swap' },
       { to: '/bridge', key: 'nav.bridge' },

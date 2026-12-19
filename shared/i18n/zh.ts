@@ -48,6 +48,7 @@ export const zh = {
   'common.noElectron': '未检测到主进程桥接，请在 Electron 中运行',
 
   'nav.home': '资产总览',
+  'nav.overview': '全网汇总',
   'nav.wallets': '钱包与账户',
   'nav.hd': '地址派生',
   'nav.hdAssets': '分层钱包资产',
@@ -131,6 +132,17 @@ export const zh = {
   'home.faucet': '测试币水龙头',
   'home.maintain': '维护',
   'home.noFaucet': '还没有水龙头。到「水龙头」页添加，或恢复内置列表。',
+
+  'overview.title': '全网汇总',
+  'overview.hint': '当前钱包在全部网络上的代币余额。主网合计不含测试网。',
+  'overview.mainnetTotal': '主网总资产（{code}）',
+  'overview.testnetTotal': '测试网合计（{code}）',
+  'overview.all': '全部网络',
+  'overview.hideZero': '隐藏零余额',
+  'overview.openNetwork': '打开此网络',
+  'overview.networkTotal': '本网合计',
+  'overview.empty': '这个筛选下没有代币。',
+  'overview.noNetwork': '还没有可用网络，请先同步目录。',
 
   'settings.title': '设置',
   'settings.language': '语言',

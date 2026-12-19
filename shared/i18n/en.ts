@@ -48,6 +48,7 @@ export const en = {
   'common.noElectron': 'No main-process bridge. Run this app in Electron.',
 
   'nav.home': 'Portfolio',
+  'nav.overview': 'All networks',
   'nav.wallets': 'Wallets',
   'nav.hd': 'Derive addresses',
   'nav.hdAssets': 'HD assets',
@@ -131,6 +132,17 @@ export const en = {
   'home.faucet': 'Testnet faucets',
   'home.maintain': 'Manage',
   'home.noFaucet': 'No faucets yet. Add them on the Faucets page, or restore the built-in list.',
+
+  'overview.title': 'All networks',
+  'overview.hint': 'Balances of every token on every network for the current wallet. The mainnet total excludes testnets.',
+  'overview.mainnetTotal': 'Mainnet total ({code})',
+  'overview.testnetTotal': 'Testnet total ({code})',
+  'overview.all': 'All networks',
+  'overview.hideZero': 'Hide zero balances',
+  'overview.openNetwork': 'Open network',
+  'overview.networkTotal': 'Network total',
+  'overview.empty': 'No tokens match this filter.',
+  'overview.noNetwork': 'No networks yet. Sync the catalog first.',
 
   'settings.title': 'Settings',
   'settings.language': 'Language',

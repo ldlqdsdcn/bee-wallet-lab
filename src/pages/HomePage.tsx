@@ -130,9 +130,14 @@ export default function HomePage() {
             {current ? ` · ${current.networkName}` : ''}
           </p>
         </div>
-        <Button disabled={busy || !networkPk} onClick={() => void refresh()}>
-          {busy ? t('home.refreshing') : t('home.refresh')}
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="ghost" onClick={() => navigate('/overview')}>
+            {t('nav.overview')}
+          </Button>
+          <Button disabled={busy || !networkPk} onClick={() => void refresh()}>
+            {busy ? t('home.refreshing') : t('home.refresh')}
+          </Button>
+        </div>
       </div>
 
       <Alert>{error}</Alert>

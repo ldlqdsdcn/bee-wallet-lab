@@ -6,12 +6,14 @@ import type {
   AssetEntry,
   BitcoinAddressType,
   NetworkRecord,
+  PortfolioNetworkSummary,
+  PortfolioOverview,
   PortfolioSnapshot,
   TokenRecord,
 } from '@shared/types'
 import { totalCurrencyOf } from './total'
 import { loadBalances, upsertBalance } from '../db/repos/balanceRepo'
-import { getNetwork, getToken, listTokens } from '../db/repos/catalogRepo'
+import { getNetwork, getToken, listNetworks, listTokens } from '../db/repos/catalogRepo'
 import { loadSettings } from '../db/repos/metaRepo'
 import { findMatchingAccount } from '../db/repos/accountRepo'
 import { getAccount } from '../wallets/service'
@@ -338,6 +340,71 @@ export async function getTokenBalances(input: {
       return { address, balance: null }
     }
   })
+}
+
+function summaryFromSnapshot(network: NetworkRecord, snapshot: PortfolioSnapshot): PortfolioNetworkSummary {
+  return {
+    networkPk: network.id,
+    networkName: network.networkName,
+    walletType: network.walletType,
+    networkScope: network.networkScope,
+    chainId: network.chainId,
+    icon: network.icon,
+    totalCurrency: snapshot.totalCurrency,
+    entries: snapshot.entries,
+    offline: snapshot.offline,
+    error: null,
+  }
+}
+
+/** 当前钱包在全部网络上的代币余额。主网合计不含测试网。 */
+export async function getPortfolioOverview(): Promise<PortfolioOverview> {
+  const settings = loadSettings()
+  const networks = listNetworks()
+  const summaries = await mapPool(networks, 2, async (network) => {
+    try {
+      const snapshot = await getPortfolioSnapshot(network.id)
+      return {
+        summary: summaryFromSnapshot(network, snapshot),
+        priceError: snapshot.priceError ?? null,
+      }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err)
+      return {
+        summary: {
+          networkPk: network.id,
+          networkName: network.networkName,
+          walletType: network.walletType,
+          networkScope: network.networkScope,
+          chainId: network.chainId,
+          icon: network.icon,
+          totalCurrency: null,
+          entries: [],
+          offline: true,
+          error: message,
+        },
+        priceError: null,
+      }
+    }
+  })
+
+  const networksOut = summaries.map((item) => item.summary)
+  const mainnetEntries = networksOut
+    .filter((item) => item.networkScope === 'mainnet')
+    .flatMap((item) => item.entries)
+  const testnetEntries = networksOut
+    .filter((item) => item.networkScope === 'testnet')
+    .flatMap((item) => item.entries)
+  const priceError = summaries.map((item) => item.priceError).find((item) => item) ?? null
+
+  return {
+    currencyCode: settings.currencyCode,
+    totalCurrency: totalCurrencyOf(mainnetEntries),
+    testnetTotalCurrency: totalCurrencyOf(testnetEntries),
+    networks: networksOut,
+    offline: networksOut.some((item) => item.offline),
+    priceError,
+  }
 }
 
 const ADDRESS_MAX = 20
