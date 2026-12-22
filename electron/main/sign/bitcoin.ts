@@ -13,6 +13,7 @@ import type { BitcoinAddressType, NetworkScope } from '@shared/types'
 import { bitcoinAddressFromPublicKey } from '../derive/bitcoin'
 
 const MAGIC = 'Bitcoin Signed Message:\n'
+export const DOGE_MESSAGE_MAGIC = 'Dogecoin Signed Message:\n'
 
 function encodeVarInt(value: number): Uint8Array {
   if (value < 0xfd) return Uint8Array.of(value)
@@ -29,8 +30,8 @@ function encodeVarInt(value: number): Uint8Array {
   return out
 }
 
-export function bitcoinMessageHash(message: string): Uint8Array {
-  const prefix = utf8ToBytes(MAGIC)
+export function bitcoinMessageHash(message: string, magic = MAGIC): Uint8Array {
+  const prefix = utf8ToBytes(magic)
   const body = utf8ToBytes(message)
   return sha256(sha256(concatBytes(encodeVarInt(prefix.length), prefix, encodeVarInt(body.length), body)))
 }
@@ -46,13 +47,14 @@ export function signBitcoinMessage(
   privateKey: Uint8Array,
   message: string,
   addressType: BitcoinAddressType,
+  magic = MAGIC,
 ): string {
-  const signature = secp256k1.sign(bitcoinMessageHash(message), privateKey, { prehash: false })
+  const signature = secp256k1.sign(bitcoinMessageHash(message, magic), privateKey, { prehash: false })
   const bytes = concatBytes(Uint8Array.of(headerFlag(addressType, signature.recovery)), signature.toBytes('compact'))
   return Buffer.from(bytes).toString('base64')
 }
 
-export function recoverBitcoinMessagePublicKey(message: string, signature: string): {
+export function recoverBitcoinMessagePublicKey(message: string, signature: string, magic = MAGIC): {
   publicKey: Uint8Array
   addressTypeHint: BitcoinAddressType
 } {
@@ -64,7 +66,7 @@ export function recoverBitcoinMessagePublicKey(message: string, signature: strin
   const compact = raw.subarray(1)
   const publicKey = secp256k1.Signature.fromBytes(compact, 'compact')
     .addRecoveryBit(recovery)
-    .recoverPublicKey(bitcoinMessageHash(message))
+    .recoverPublicKey(bitcoinMessageHash(message, magic))
     .toBytes(compressed)
   const addressTypeHint: BitcoinAddressType =
     flag >= 39 ? 'p2wpkh' : flag >= 35 ? 'p2sh-p2wpkh' : 'p2pkh'

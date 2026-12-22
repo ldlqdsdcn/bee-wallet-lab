@@ -29,6 +29,7 @@ const BITCOIN_PURPOSE: Record<BitcoinAddressType, number> = {
 /** SLIP-44 coin_type */
 const COIN_TYPE: Record<WalletType, Record<NetworkScope, number>> = {
   bitcoin: { mainnet: 0, testnet: 1 },
+  dogecoin: { mainnet: 3, testnet: 1 },
   web3: { mainnet: 60, testnet: 60 },
   tron: { mainnet: 195, testnet: 195 },
   solana: { mainnet: 501, testnet: 501 },
@@ -54,6 +55,7 @@ export function resolveAddressType(
   walletType: WalletType,
   addressType?: BitcoinAddressType | null,
 ): BitcoinAddressType | null {
+  if (walletType === 'dogecoin') return 'p2pkh'
   if (walletType !== 'bitcoin') return null
   const value = addressType ?? DEFAULT_BITCOIN_ADDRESS_TYPE
   if (!BITCOIN_ADDRESS_TYPES.includes(value)) {

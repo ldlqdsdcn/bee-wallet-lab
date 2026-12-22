@@ -45,6 +45,10 @@ export async function broadcastRawOnNetwork(network: NetworkRecord, raw: string)
   if (network.walletType === 'bitcoin') {
     return broadcastBitcoinTx(normalized, network.networkScope)
   }
+  if (network.walletType === 'dogecoin') {
+    const { broadcastDogecoinTx } = await import('../chain/dogecoin')
+    return broadcastDogecoinTx(normalized)
+  }
   if (network.walletType === 'web3') {
     return broadcastEvmTx(network, normalized)
   }
@@ -74,6 +78,9 @@ export function explorerUrlForNetwork(network: NetworkRecord, txid: string): str
   }
   if (network.walletType === 'solana') {
     return explorerUrlForSolana(txid, network)
+  }
+  if (network.walletType === 'dogecoin') {
+    return `https://dogechain.info/tx/${txid}`
   }
   return explorerUrlForTron(txid, network.networkScope, network.browser)
 }
@@ -170,7 +177,7 @@ function nativeSymbol(network: NetworkRecord): string {
 export { normalizeBroadcastRaw }
 
 export function feeDecimalsOf(walletType: WalletType): number {
-  if (walletType === 'bitcoin') return 8
+  if (walletType === 'bitcoin' || walletType === 'dogecoin') return 8
   if (walletType === 'tron') return 6
   if (walletType === 'solana') return 9
   return 18

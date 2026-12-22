@@ -13,9 +13,10 @@ const TYPE_LABEL: Record<WalletType, string> = {
   web3: 'EVM',
   tron: 'TRON',
   solana: 'Solana',
+  dogecoin: 'Dogecoin',
 }
 
-const TYPE_ORDER: WalletType[] = ['bitcoin', 'web3', 'tron', 'solana']
+const TYPE_ORDER: WalletType[] = ['bitcoin', 'web3', 'tron', 'solana', 'dogecoin']
 
 const EMPTY: NetworkUpsertInput = {
   networkName: '',
@@ -35,6 +36,7 @@ function chainHint(type: WalletType, t: ReturnType<typeof useT>): string {
   if (type === 'bitcoin') return t('networks.hintBtc')
   if (type === 'tron') return t('networks.hintTron')
   if (type === 'solana') return t('networks.hintSol')
+  if (type === 'dogecoin') return t('networks.hintDoge')
   return t('networks.hintEvm')
 }
 

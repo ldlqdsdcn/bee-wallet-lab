@@ -13,9 +13,10 @@ const TYPE_LABEL: Record<WalletType, string> = {
   web3: 'EVM',
   tron: 'TRON',
   solana: 'Solana',
+  dogecoin: 'Dogecoin',
 }
 
-const TYPE_ORDER: WalletType[] = ['bitcoin', 'web3', 'tron', 'solana']
+const TYPE_ORDER: WalletType[] = ['bitcoin', 'web3', 'tron', 'solana', 'dogecoin']
 
 function networkLabel(network: NetworkRecord): string {
   return network.chainName ? `${network.networkName} (${network.chainName})` : network.networkName

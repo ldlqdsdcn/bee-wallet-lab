@@ -22,6 +22,7 @@ function chainLabel(type: WalletType, t: (key: MessageKey) => string): string {
   if (type === 'web3') return 'EVM'
   if (type === 'tron') return t('hd.chainTron')
   if (type === 'solana') return 'Solana'
+  if (type === 'dogecoin') return 'Dogecoin'
   return 'Bitcoin'
 }
 
@@ -34,6 +35,8 @@ function pathHint(network: NetworkRecord | null, addressType: BitcoinAddressType
       return "m/44'/195'/{account}'/0/{index}"
     case 'solana':
       return "m/44'/501'/{account}'/{index}'"
+    case 'dogecoin':
+      return "m/44'/3'/{account}'/0/{index}"
     case 'bitcoin': {
       const purpose = { p2pkh: 44, 'p2sh-p2wpkh': 49, p2wpkh: 84, p2tr: 86 }[addressType]
       const coin = network.networkScope === 'testnet' ? 1 : 0
@@ -54,7 +57,9 @@ function hdQuery(
     accountIndex: extra?.accountIndex,
     fromIndex: extra?.fromIndex,
     toIndex: extra?.toIndex,
-    ...(network.walletType === 'bitcoin' ? { networkScope: network.networkScope, addressType } : {}),
+    ...(network.walletType === 'bitcoin' || network.walletType === 'dogecoin'
+      ? { networkScope: network.networkScope, addressType: network.walletType === 'dogecoin' ? 'p2pkh' : addressType }
+      : {}),
   }
 }
 
@@ -217,7 +222,8 @@ export default function HdDerivePage() {
         accountIndex: Number(accountIndex),
         walletType: network.walletType,
         networkScope: network.networkScope,
-        addressType: network.walletType === 'bitcoin' ? addressType : null,
+        addressType:
+          network.walletType === 'bitcoin' ? addressType : network.walletType === 'dogecoin' ? 'p2pkh' : null,
       })
       const list = await accountApi.hdKeyList(hdQuery(currentId, network, addressType, derivedRange))
       const unlocked = new Map(next.rows.map((row) => [row.index, row.privateKey]))

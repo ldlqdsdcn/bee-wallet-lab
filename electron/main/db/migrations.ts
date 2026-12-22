@@ -553,6 +553,93 @@ const migrations: Migration[] = [
       `)
     },
   },
+  {
+    version: 19,
+    description: 'allow dogecoin wallet_type on accounts, address book, and HD keys',
+    up: (db) => {
+      db.exec(`
+        CREATE TABLE accounts_v19 (
+          id                    TEXT PRIMARY KEY,
+          wallet_id             TEXT REFERENCES wallets(id) ON DELETE CASCADE,
+          wallet_type           TEXT NOT NULL CHECK (wallet_type IN ('bitcoin','web3','tron','solana','dogecoin')),
+          network_scope         TEXT NOT NULL CHECK (network_scope IN ('mainnet','testnet')),
+          address_type          TEXT CHECK (address_type IN ('p2pkh','p2sh-p2wpkh','p2wpkh','p2tr')),
+          root_path             TEXT,
+          account_index         INTEGER NOT NULL DEFAULT 0,
+          address_index         INTEGER NOT NULL DEFAULT 0,
+          address               TEXT NOT NULL,
+          public_key            TEXT NOT NULL,
+          label                 TEXT,
+          source                TEXT NOT NULL CHECK (source IN ('hd','imported')),
+          encrypted_private_key TEXT,
+          created_at            INTEGER NOT NULL,
+          updated_at            INTEGER NOT NULL
+        );
+        INSERT INTO accounts_v19 SELECT * FROM accounts;
+        DROP TABLE accounts;
+        ALTER TABLE accounts_v19 RENAME TO accounts;
+        CREATE UNIQUE INDEX idx_accounts_addr
+          ON accounts(wallet_type, network_scope, address);
+        CREATE INDEX idx_accounts_wallet ON accounts(wallet_id);
+        CREATE INDEX idx_accounts_lookup ON accounts(wallet_type, network_scope, address_type);
+        CREATE INDEX idx_accounts_address_lc ON accounts(lower(address));
+
+        CREATE TABLE address_book_v19 (
+          id            TEXT PRIMARY KEY,
+          label         TEXT NOT NULL,
+          wallet_type   TEXT NOT NULL CHECK (wallet_type IN ('bitcoin','web3','tron','solana','dogecoin')),
+          network_scope TEXT NOT NULL CHECK (network_scope IN ('mainnet','testnet')),
+          network_pk    TEXT,
+          network_name  TEXT,
+          address       TEXT NOT NULL,
+          memo          TEXT,
+          last_used_at  INTEGER,
+          created_at    INTEGER NOT NULL,
+          updated_at    INTEGER NOT NULL
+        );
+        INSERT INTO address_book_v19 SELECT * FROM address_book;
+        DROP TABLE address_book;
+        ALTER TABLE address_book_v19 RENAME TO address_book;
+        CREATE UNIQUE INDEX idx_address_book_unique
+          ON address_book(wallet_type, network_scope, IFNULL(network_pk, ''), address);
+        CREATE INDEX idx_address_book_sort ON address_book(last_used_at DESC, updated_at DESC);
+
+        CREATE TABLE hd_keys_v19 (
+          id                    TEXT PRIMARY KEY,
+          wallet_id             TEXT NOT NULL REFERENCES wallets(id) ON DELETE CASCADE,
+          wallet_type           TEXT NOT NULL CHECK (wallet_type IN ('bitcoin','web3','tron','solana','dogecoin')),
+          network_scope         TEXT NOT NULL DEFAULT 'mainnet',
+          address_type          TEXT,
+          account_index         INTEGER NOT NULL,
+          address_index         INTEGER NOT NULL,
+          root_path             TEXT NOT NULL,
+          address               TEXT NOT NULL,
+          public_key            TEXT NOT NULL,
+          encrypted_private_key TEXT NOT NULL,
+          created_at            INTEGER NOT NULL,
+          updated_at            INTEGER NOT NULL
+        );
+        INSERT INTO hd_keys_v19 (
+          id, wallet_id, wallet_type, network_scope, address_type, account_index, address_index,
+          root_path, address, public_key, encrypted_private_key, created_at, updated_at
+        )
+        SELECT
+          id, wallet_id, wallet_type, network_scope, address_type, account_index, address_index,
+          root_path, address, public_key, encrypted_private_key, created_at, updated_at
+        FROM hd_keys;
+        DROP TABLE hd_keys;
+        ALTER TABLE hd_keys_v19 RENAME TO hd_keys;
+        CREATE UNIQUE INDEX idx_hd_keys_path
+          ON hd_keys(
+            wallet_id, wallet_type, network_scope,
+            IFNULL(address_type, ''), account_index, address_index
+          );
+        CREATE INDEX idx_hd_keys_wallet
+          ON hd_keys(wallet_id, wallet_type, address_index);
+        CREATE INDEX idx_hd_keys_address_lc ON hd_keys(lower(address));
+      `)
+    },
+  },
 ]
 
 export const LATEST_SCHEMA_VERSION = migrations[migrations.length - 1].version

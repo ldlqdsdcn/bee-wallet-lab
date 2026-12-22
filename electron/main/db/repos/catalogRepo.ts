@@ -277,7 +277,7 @@ export function replaceNetworks(records: NetworkRecord[]): void {
   apply()
 }
 
-export function replaceTokens(records: TokenRecord[]): void {
+export function replaceTokens(records: TokenRecord[], overwriteEdited = false): void {
   const db = getDatabase()
   const upsert = db.prepare(
     `INSERT INTO catalog_tokens (
@@ -303,7 +303,16 @@ export function replaceTokens(records: TokenRecord[]): void {
   )
   const keep = new Set(records.map((item) => item.id))
   const apply = db.transaction(() => {
+    const edited = overwriteEdited
+      ? new Set<string>()
+      : new Set(
+          db
+            .prepare<[], { id: string }>("SELECT id FROM catalog_tokens WHERE source = 'custom'")
+            .all()
+            .map((row) => row.id),
+        )
     records.forEach((item, index) => {
+      if (edited.has(item.id)) return
       upsert.run(
         item.id,
         item.networkPk,
@@ -483,7 +492,7 @@ export function updateToken(record: TokenRecord): void {
       `UPDATE catalog_tokens SET
          network_pk = ?, token_id = ?, name = ?, symbol = ?, decimals = ?, contract_address = ?,
          token_standard = ?, is_token = ?, gas_limit = ?, token_icon = ?, blockchain_explorer = ?,
-         is_default_selected = ?, synced_at = ?
+         is_default_selected = ?, source = ?, synced_at = ?
        WHERE id = ?`,
     )
     .run(
@@ -499,6 +508,7 @@ export function updateToken(record: TokenRecord): void {
       record.tokenIcon,
       record.blockchainExplorer,
       record.isDefaultSelected ? 1 : 0,
+      record.source,
       record.syncedAt,
       record.id,
     )

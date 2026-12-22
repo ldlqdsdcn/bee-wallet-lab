@@ -53,6 +53,9 @@ export function addressExplorerUrl(network: NetworkRecord, address: string): str
     const cluster = network.networkScope === 'testnet' ? '?cluster=devnet' : ''
     return `https://solscan.io/account/${value}${cluster}`
   }
+  if (network.walletType === 'dogecoin') {
+    return `https://dogechain.info/address/${value}`
+  }
 
   const known = EVM_ADDRESS_URL[network.chainId]
   if (known) return fill(known, value)
@@ -76,6 +79,9 @@ export function txExplorerUrl(network: NetworkRecord, txid: string): string | nu
   if (network.walletType === 'solana') {
     const cluster = network.networkScope === 'testnet' ? '?cluster=devnet' : ''
     return `https://solscan.io/tx/${value}${cluster}`
+  }
+  if (network.walletType === 'dogecoin') {
+    return `https://dogechain.info/tx/${value}`
   }
   const addressUrl = addressExplorerUrl(network, '__ADDR__')
   if (addressUrl?.includes('/address/__ADDR__')) return addressUrl.replace('/address/__ADDR__', `/tx/${value}`)

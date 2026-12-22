@@ -17,7 +17,14 @@ import {
   recoverPersonalSignAddress,
   verifyPersonalSign,
 } from './evm'
-import { bitcoinMessageHash, signBitcoinMessage, verifyBitcoinMessage } from './bitcoin'
+import {
+  DOGE_MESSAGE_MAGIC,
+  bitcoinMessageHash,
+  recoverBitcoinMessagePublicKey,
+  signBitcoinMessage,
+  verifyBitcoinMessage,
+} from './bitcoin'
+import { dogecoinAddressFromPublicKey, isDogecoinAddress } from '../derive/dogecoin'
 import { signSolanaMessage, solanaMessageDigestHex, verifySolanaMessage } from './solana'
 import { bytesToHex } from '@noble/hashes/utils'
 import { isEvmAddress } from '../derive/evm'
@@ -39,6 +46,17 @@ export function signMessage(input: SignMessageInput): SignMessageResult {
       digest: `0x${bytesToHex(bitcoinMessageHash(message))}`,
       scheme: 'bip137',
       signature: signBitcoinMessage(privateKey, message, account.addressType!),
+    }))
+  }
+
+  if (account.walletType === 'dogecoin') {
+    return withAccountPrivateKey(row, (privateKey) => ({
+      address: account.address,
+      walletType: account.walletType,
+      addressType: account.addressType,
+      digest: `0x${bytesToHex(bitcoinMessageHash(message, DOGE_MESSAGE_MAGIC))}`,
+      scheme: 'bip137',
+      signature: signBitcoinMessage(privateKey, message, 'p2pkh', DOGE_MESSAGE_MAGIC),
     }))
   }
 
@@ -79,6 +97,16 @@ export function verifyMessage(input: VerifyMessageInput): VerifyMessageResult {
     return {
       valid,
       recoveredAddress: recoveredEvm ? tronAddressFromEvmAddress(recoveredEvm) : null,
+    }
+  }
+  if (input.walletType === 'dogecoin') {
+    if (!isDogecoinAddress(input.address)) throw invalidArg('Dogecoin 地址格式不合法')
+    try {
+      const recovered = recoverBitcoinMessagePublicKey(input.message, input.signature, DOGE_MESSAGE_MAGIC)
+      const derived = dogecoinAddressFromPublicKey(recovered.publicKey)
+      return { valid: derived === input.address.trim(), recoveredAddress: derived }
+    } catch {
+      return { valid: false, recoveredAddress: null }
     }
   }
   if (input.walletType === 'solana') {

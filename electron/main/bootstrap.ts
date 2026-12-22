@@ -12,6 +12,7 @@ import { migrateLegacyProxy } from './net/proxies'
 import { ensureDefaultFiat } from './db/repos/metaRepo'
 import { disposeTransactionWatch } from './history/watch'
 import { refreshCatalogAuthToken } from './backend/catalogAuth'
+import { syncCatalog } from './catalog/sync'
 
 let started = false
 
@@ -27,6 +28,11 @@ export async function bootstrap(): Promise<void> {
   initVault()
   migrateLegacyProxy()
   ensureDefaultFiat()
+  try {
+    await syncCatalog()
+  } catch (err) {
+    console.warn('[catalog] 启动装入内置目录失败', err instanceof Error ? err.message : err)
+  }
   try {
     await applyActiveProxy()
   } catch (err) {

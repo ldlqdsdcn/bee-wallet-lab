@@ -18,10 +18,11 @@ import {
   mnemonicWordCount,
   masterFingerprint,
   privateKeyToWif,
+  privateKeyToDogeWif,
   encodeSolanaSecretKey,
 } from '../derive'
 import { newId, wipe } from '../security/crypto'
-import { verifyPassword } from '../security/vault'
+import { isUnlocked, verifyPassword } from '../security/vault'
 import { loadSettings, saveSettings } from '../db/repos/metaRepo'
 import {
   countAccounts,
@@ -117,6 +118,7 @@ const DEFAULT_DERIVATIONS: Array<{
   { walletType: 'web3', networkScope: 'mainnet', addressType: null, label: 'EVM' },
   { walletType: 'tron', networkScope: 'mainnet', addressType: null, label: 'TRON' },
   { walletType: 'solana', networkScope: 'mainnet', addressType: null, label: 'Solana' },
+  { walletType: 'dogecoin', networkScope: 'mainnet', addressType: 'p2pkh', label: 'DOGE' },
 ]
 
 function requireWallet(id: string): WalletRow {
@@ -359,6 +361,7 @@ export function removeWallet(walletId: string, password: string): true {
 }
 
 export function listAccounts(walletId?: string | null): AccountRecord[] {
+  ensureMissingDefaultAccounts()
   return listAccountRows(walletId).map(toAccountRecord)
 }
 
@@ -462,7 +465,7 @@ export function importPrivateKey(input: ImportPrivateKeyInput): AccountRecord {
 }
 
 function hdStorageScope(walletType: WalletType, networkScope: NetworkScope): NetworkScope {
-  return walletType === 'bitcoin' ? networkScope : 'mainnet'
+  return walletType === 'bitcoin' || walletType === 'dogecoin' ? networkScope : 'mainnet'
 }
 
 export function batchDeriveHd(input: HdDeriveEvmInput): HdDeriveEvmResult {
@@ -470,7 +473,10 @@ export function batchDeriveHd(input: HdDeriveEvmInput): HdDeriveEvmResult {
   const wallet = requireWallet(input.walletId)
   const walletType = input.walletType ?? 'web3'
   const networkScope = input.networkScope ?? 'mainnet'
-  const addressType = walletType === 'bitcoin' ? resolveAddressType('bitcoin', input.addressType) : null
+  const addressType =
+    walletType === 'bitcoin' || walletType === 'dogecoin'
+      ? resolveAddressType(walletType, input.addressType)
+      : null
   const storedScope = hdStorageScope(walletType, networkScope)
   const fromIndex = input.fromIndex ?? 1
   const toIndex = input.toIndex
@@ -533,6 +539,9 @@ export function revealPrivateKey(accountId: string, password: string): string {
     if (account.wallet_type === 'bitcoin') {
       return privateKeyToWif(privateKey, account.network_scope as NetworkScope)
     }
+    if (account.wallet_type === 'dogecoin') {
+      return privateKeyToDogeWif(privateKey)
+    }
     if (account.wallet_type === 'solana') {
       return encodeSolanaSecretKey(privateKey)
     }
@@ -574,7 +583,50 @@ function defaultAccountLabel(walletType: WalletType, addressType: BitcoinAddress
   }
   if (walletType === 'tron') return 'TRON'
   if (walletType === 'solana') return 'Solana'
+  if (walletType === 'dogecoin') return 'DOGE'
   return 'EVM'
+}
+
+/** 老钱包在加新链之后补上默认账户。保险箱没解锁时直接跳过。 */
+export function ensureMissingDefaultAccounts(): void {
+  if (!isUnlocked()) return
+  for (const wallet of listWalletRows()) {
+    const have = new Set(
+      listAccountRows(wallet.id).map((row) => `${row.wallet_type}:${row.network_scope}:${row.address_type ?? ''}`),
+    )
+    const missing = DEFAULT_DERIVATIONS.filter(
+      (spec) => !have.has(`${spec.walletType}:${spec.networkScope}:${spec.addressType ?? ''}`),
+    )
+    if (missing.length === 0) continue
+    const secrets = decryptWalletSecrets(wallet)
+    const seed = mnemonicToSeed(secrets.mnemonic, secrets.passphrase ?? undefined)
+    try {
+      for (const spec of missing) {
+        const derived = deriveAddress({
+          seed,
+          walletType: spec.walletType,
+          networkScope: spec.networkScope,
+          addressType: spec.addressType,
+        })
+        insertAccount({
+          id: newId(),
+          walletId: wallet.id,
+          walletType: spec.walletType,
+          networkScope: spec.networkScope,
+          addressType: derived.addressType,
+          rootPath: derived.rootPath,
+          accountIndex: derived.accountIndex,
+          addressIndex: derived.addressIndex,
+          address: derived.address,
+          publicKey: derived.publicKey,
+          label: spec.label,
+          source: 'hd',
+        })
+      }
+    } finally {
+      wipe(seed)
+    }
+  }
 }
 
 export function withHdPrivateKey<T>(walletId: string, keyId: string, fn: (privateKey: Uint8Array) => T): T {

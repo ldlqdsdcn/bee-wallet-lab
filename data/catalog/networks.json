@@ -250,5 +250,23 @@
     "supportGasTime": "Y",
     "remark": "Base 测试网（Sepolia）",
     "symbol": "ETH"
+  },
+  {
+    "id": "201",
+    "networkId": "dogecoin",
+    "networkName": "Dogecoin",
+    "chainId": "Mainnet",
+    "chainName": "Mainnet",
+    "chainType": "1",
+    "type": "dogecoin",
+    "coinId": "dogecoin",
+    "coinEasy": "DOGE",
+    "rpcUrl": "https://api.blockcypher.com/v1/doge/main",
+    "browser": "https://dogechain.info",
+    "icon": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/doge/info/logo.png",
+    "webAddress": "https://dogecoin.com",
+    "supportGasTime": "N",
+    "remark": "Dogecoin 主网",
+    "symbol": "DOGE"
   }
 ]

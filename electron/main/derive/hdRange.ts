@@ -7,6 +7,7 @@ import { bytesToHex } from '@noble/hashes/utils'
 import type { BitcoinAddressType, NetworkScope, WalletType } from '@shared/types'
 import { buildPath, resolveAddressType } from './paths'
 import { bitcoinAddressFromPublicKey, privateKeyToWif } from './bitcoin'
+import { dogecoinAddressFromPublicKey, privateKeyToDogeWif } from './dogecoin'
 import { evmAddressFromPrivateKey, evmPublicKeyHex } from './evm'
 import { encodeSolanaSecretKey, solanaAddressFromPrivateKey, solanaPublicKeyHex } from './solana'
 import { tronAddressFromPrivateKey } from './tron'
@@ -84,6 +85,12 @@ function encodeKey(
         address: solanaAddressFromPrivateKey(privateKey),
         publicKey: solanaPublicKeyHex(privateKey),
         privateKey: encodeSolanaSecretKey(privateKey),
+      }
+    case 'dogecoin':
+      return {
+        address: dogecoinAddressFromPublicKey(compressedPublicKey),
+        publicKey: bytesToHex(compressedPublicKey),
+        privateKey: privateKeyToDogeWif(privateKey),
       }
   }
 }

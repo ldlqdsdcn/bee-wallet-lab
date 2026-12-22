@@ -29,6 +29,12 @@ import {
   fetchUtxos,
 } from '../chain/bitcoin'
 import {
+  buildAndSignDogecoinTx,
+  dogeFeeRates,
+  estimateDogeVsize,
+  fetchDogeUtxos,
+} from '../chain/dogecoin'
+import {
   encodeErc20Transfer,
   estimateEvmGas,
   getEvmNonce,
@@ -56,6 +62,7 @@ import { isBitcoinAddress } from '../derive/bitcoin'
 import { isEvmAddress, toChecksumAddress } from '../derive/evm'
 import { isTronAddress } from '../derive/tron'
 import { isSolanaAddress } from '../derive/solana'
+import { isDogecoinAddress } from '../derive/dogecoin'
 import { loadSettings } from '../db/repos/metaRepo'
 
 interface StoredDraft {
@@ -130,6 +137,9 @@ function validateAddress(network: NetworkRecord, address: string): string {
   if (network.walletType === 'solana' && !isSolanaAddress(trimmed)) {
     throw invalidArg('收款地址不是有效的 Solana 地址')
   }
+  if (network.walletType === 'dogecoin' && !isDogecoinAddress(trimmed)) {
+    throw invalidArg('收款地址不是有效的 Dogecoin 地址')
+  }
   return network.walletType === 'web3' ? toChecksumAddress(trimmed) : trimmed
 }
 
@@ -155,7 +165,7 @@ function resolveTransferPayer(input: TransferDraftInput, network: NetworkRecord,
   const row = getHdKeyRow(hdKeyId)
   if (!row || (account.walletId && row.wallet_id !== account.walletId)) throw notFound('分层付款地址不存在')
   if (row.wallet_type !== network.walletType) throw invalidArg('分层地址与所选网络不匹配')
-  if (network.walletType === 'bitcoin' && row.network_scope !== network.networkScope) {
+  if ((network.walletType === 'bitcoin' || network.walletType === 'dogecoin') && row.network_scope !== network.networkScope) {
     throw invalidArg('分层地址与网络环境不匹配')
   }
   return {
@@ -172,7 +182,7 @@ export async function previewTransfer(input: TransferDraftInput): Promise<Transf
   const token = requireToken(input.tokenPk)
   const account = getAccount(input.accountId)
   if (account.walletType !== network.walletType) throw invalidArg('付款账户与所选网络不匹配')
-  if (network.walletType === 'bitcoin' && account.networkScope !== network.networkScope) {
+  if ((network.walletType === 'bitcoin' || network.walletType === 'dogecoin') && account.networkScope !== network.networkScope) {
     throw invalidArg('付款账户与网络环境不匹配')
   }
   const payer = resolveTransferPayer(input, network, account)
@@ -201,6 +211,50 @@ export async function previewTransfer(input: TransferDraftInput): Promise<Transf
       feeText: `${formatMinor(feeMinor, 8)} BTC @ ${feeRate.toFixed(1)} sat/vB`,
       detail: {
         addressType: payer.fromAddressType,
+        feeRate: String(feeRate),
+        utxoCount: String(utxos.length),
+        vsize: String(vsize),
+      },
+      warnings: utxos.length === 0 ? ['当前地址没有可用 UTXO'] : [],
+    })
+    drafts.set(preview.draftId, {
+      input,
+      preview,
+      network,
+      token,
+      account,
+      fromAddress: payer.fromAddress,
+      fromPublicKey: payer.fromPublicKey,
+      fromAddressType: payer.fromAddressType,
+      hdKeyId: payer.hdKeyId,
+      amountMinor: sendAmount,
+      feeMinor,
+      feeRate,
+      to,
+      createdAt: Date.now(),
+    })
+    return preview
+  }
+
+  if (network.walletType === 'dogecoin') {
+    if (token.isToken) throw invalidArg('Dogecoin 网络仅支持原生 DOGE 转账')
+    const rates = dogeFeeRates()
+    const feeRate = feeRateOf(input.feeLevel, rates, input.customFeeRate)
+    const utxos = await fetchDogeUtxos(payer.fromAddress)
+    const total = utxos.reduce((sum, item) => sum + BigInt(item.valueKoinu), 0n)
+    const vsize = estimateDogeVsize(Math.max(utxos.length, 1), input.sendMax ? 1 : 2)
+    const feeMinor = BigInt(Math.ceil(vsize * feeRate))
+    const sendAmount = input.sendMax ? total - feeMinor : amountMinor
+    if (sendAmount <= 0n) throw invalidArg('余额不足以支付矿工费')
+    const preview = buildPreview({
+      account,
+      from: payer.fromAddress,
+      to,
+      token,
+      amountMinor: sendAmount,
+      feeMinor,
+      feeText: `${formatMinor(feeMinor, 8)} DOGE @ ${feeRate} koinu/byte`,
+      detail: {
         feeRate: String(feeRate),
         utxoCount: String(utxos.length),
         vsize: String(vsize),
@@ -539,6 +593,22 @@ async function signStoredDraft(draft: StoredDraft): Promise<SignedDraftRaw> {
         publicKeyHex: draft.fromPublicKey,
         privateKey,
         amountSats: draft.amountMinor,
+        feeRate: draft.feeRate!,
+        sendMax: draft.input.sendMax,
+      }),
+    )
+    return { txid: bitcoinTxidFromHex(result.hex), raw: result.hex, rawFormat: 'hex' }
+  }
+
+  if (draft.network.walletType === 'dogecoin') {
+    if (draft.feeRate == null) throw invalidArg('Dogecoin 预览数据不完整')
+    const result = await withDraftPrivateKey(draft, (privateKey) =>
+      buildAndSignDogecoinTx({
+        fromAddress: draft.fromAddress,
+        toAddress: draft.to,
+        publicKeyHex: draft.fromPublicKey,
+        privateKey,
+        amountKoinu: draft.amountMinor,
         feeRate: draft.feeRate!,
         sendMax: draft.input.sendMax,
       }),

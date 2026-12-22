@@ -28,6 +28,7 @@ import { isBitcoinAddress } from '../derive/bitcoin'
 import { isChecksumValid, isEvmAddress } from '../derive/evm'
 import { isTronAddress } from '../derive/tron'
 import { isSolanaAddress } from '../derive/solana'
+import { isDogecoinAddress } from '../derive/dogecoin'
 import { broadcast, handle, handleNotImplemented, invalidArg, listRegistered, requireString } from './registry'
 import { registerWalletIpc } from './wallets'
 import { registerCatalogIpc } from './catalog'
@@ -138,6 +139,7 @@ function addressLooksValid(walletType: WalletType, networkScope: 'mainnet' | 'te
   if (walletType === 'web3') return isEvmAddress(address) && isChecksumValid(address)
   if (walletType === 'tron') return isTronAddress(address)
   if (walletType === 'solana') return isSolanaAddress(address)
+  if (walletType === 'dogecoin') return isDogecoinAddress(address)
   return isBitcoinAddress(address, networkScope)
 }
 
@@ -147,7 +149,13 @@ function normalizeUpsert(input: AddressBookUpsertInput): AddressBookUpsertInput 
   const label = requireString(input.label, 'label').trim()
   const address = requireString(input.address, 'address').trim()
   const walletType = input.walletType
-  if (walletType !== 'bitcoin' && walletType !== 'web3' && walletType !== 'tron' && walletType !== 'solana') {
+  if (
+    walletType !== 'bitcoin' &&
+    walletType !== 'web3' &&
+    walletType !== 'tron' &&
+    walletType !== 'solana' &&
+    walletType !== 'dogecoin'
+  ) {
     throw invalidArg('walletType 无效')
   }
   if (input.networkScope !== 'mainnet' && input.networkScope !== 'testnet') {

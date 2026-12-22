@@ -4,6 +4,7 @@
 import type { NetworkRecord, TransactionRecord } from '@shared/types'
 import { asRecord, asString } from '../backend/list'
 import { fetchBitcoinTx } from '../chain/bitcoin'
+import { fetchDogeTx } from '../chain/dogecoin'
 import { fetchEvmReceipt } from '../chain/evm'
 import { fetchSolanaSignatureStatus } from '../chain/solana'
 import { fetchTronTxInfo } from '../chain/tron'
@@ -71,9 +72,19 @@ export function parseSolanaSignatureStatus(payload: unknown): TxChainStatus {
   return { status: 'pending', blockHeight: slot }
 }
 
+export function parseBlockcypherTx(payload: unknown): TxChainStatus {
+  const row = asRecord(payload)
+  if (!row) return { status: 'pending', blockHeight: null }
+  const confirmations = typeof row.confirmations === 'number' ? row.confirmations : Number(row.confirmations ?? 0)
+  const height = typeof row.block_height === 'number' && row.block_height > 0 ? row.block_height : null
+  if (confirmations > 0) return { status: 'confirmed', blockHeight: height }
+  return { status: 'pending', blockHeight: height }
+}
+
 export async function fetchTransactionStatus(network: NetworkRecord, txid: string): Promise<TxChainStatus> {
   if (network.walletType === 'web3') return parseEvmReceipt(await fetchEvmReceipt(network, txid))
   if (network.walletType === 'bitcoin') return parseEsploraTx(await fetchBitcoinTx(txid, network.networkScope))
+  if (network.walletType === 'dogecoin') return parseBlockcypherTx(await fetchDogeTx(txid))
   if (network.walletType === 'tron') return parseTronTxInfo(await fetchTronTxInfo(txid, network.networkScope))
   return parseSolanaSignatureStatus(await fetchSolanaSignatureStatus(network, txid))
 }

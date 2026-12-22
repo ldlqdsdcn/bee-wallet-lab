@@ -43,7 +43,7 @@ import { ensureRpcSeeded } from '../rpc/nodes'
 import { setPreferredRpc } from '../rpc/preference'
 import { normalizeChainId } from '../rpc/endpoints'
 
-const WALLET_TYPES: WalletType[] = ['bitcoin', 'web3', 'tron', 'solana']
+const WALLET_TYPES: WalletType[] = ['bitcoin', 'web3', 'tron', 'solana', 'dogecoin']
 const SCOPES: NetworkScope[] = ['mainnet', 'testnet']
 
 function trimOrNull(value: string | undefined | null): string | null {
@@ -101,7 +101,7 @@ function defaultTokenStandard(walletType: WalletType, isToken: boolean): string 
 function normalizeContract(walletType: WalletType, raw: string | undefined): string | null {
   const value = raw?.trim() ?? ''
   if (!value || value === '0' || /^0x0+$/i.test(value)) return null
-  if (walletType === 'bitcoin') throw invalidArg('Bitcoin 不支持合约代币')
+  if (walletType === 'bitcoin' || walletType === 'dogecoin') throw invalidArg('该网络不支持合约代币')
   if (walletType === 'web3') {
     if (!/^0x[0-9a-fA-F]{40}$/.test(value)) throw invalidArg('EVM 合约地址无效')
     return value
@@ -342,7 +342,7 @@ export function upsertCatalogToken(input: TokenUpsertInput): TokenRecord {
     tokenIcon: input.tokenIcon !== undefined ? trimOrNull(input.tokenIcon) : (existing?.tokenIcon ?? null),
     blockchainExplorer: existing?.blockchainExplorer ?? network.browser,
     isDefaultSelected: input.isDefaultSelected ?? existing?.isDefaultSelected ?? false,
-    source: existing?.source ?? 'custom',
+    source: 'custom',
     syncedAt: now,
   }
   if (existing) updateToken(record)

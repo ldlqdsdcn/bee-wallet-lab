@@ -26,7 +26,12 @@ export const useNetworkStore = create<NetworkStoreState>((set, get) => ({
   load: async () => {
     set({ loading: true, error: null })
     try {
-      const [list, settings] = await Promise.all([catalogApi.networks(), settingsApi.get()])
+      let list = await catalogApi.networks()
+      if (list.length === 0) {
+        await catalogApi.sync()
+        list = await catalogApi.networks()
+      }
+      const settings = await settingsApi.get()
       const preferred = settings.defaultNetworkPk
       const currentPk =
         (preferred && list.some((item) => item.id === preferred) ? preferred : null) || list[0]?.id || ''

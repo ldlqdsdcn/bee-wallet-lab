@@ -6,7 +6,7 @@ import { useT } from '../i18n'
 
 /** EVM / Solana / TRON 按链类型；Bitcoin 还要区分主网和测试网。 */
 export function addressBookPickerQuery(walletType: WalletType, networkScope?: NetworkScope): AddressBookQuery {
-  if (walletType === 'bitcoin') return { walletType, networkScope }
+  if (walletType === 'bitcoin' || walletType === 'dogecoin') return { walletType, networkScope }
   return { walletType }
 }
 

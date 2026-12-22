@@ -10,6 +10,7 @@ const WALLET_TYPES: { value: WalletType; label: string }[] = [
   { value: 'web3', label: 'EVM' },
   { value: 'tron', label: 'TRON' },
   { value: 'solana', label: 'Solana' },
+  { value: 'dogecoin', label: 'Dogecoin' },
 ]
 
 const SCOPES: NetworkScope[] = ['mainnet', 'testnet']

@@ -134,6 +134,9 @@ export function builtinRpcUrls(network: NetworkRecord): string[] {
         : ['https://mempool.space/api', 'https://blockstream.info/api']
     return uniqueUrls([bitcoinApiBase(network.networkScope), ...extra])
   }
+  if (network.walletType === 'dogecoin') {
+    return uniqueUrls(['https://api.blockcypher.com/v1/doge/main', network.rpcUrl ?? ''])
+  }
   if (network.walletType === 'solana') {
     const extra =
       network.networkScope === 'testnet'

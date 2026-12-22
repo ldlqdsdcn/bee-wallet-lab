@@ -210,7 +210,8 @@ export function listMatchingAccounts(input: {
 }): AccountRow[] {
   const sameType = listAccountRows().filter((row) => row.wallet_type === input.walletType)
   const sameScope = sameType.filter((row) => row.network_scope === input.networkScope)
-  const pool = input.walletType === 'bitcoin' || sameScope.length > 0 ? sameScope : sameType
+  const exactScope = input.walletType === 'bitcoin' || input.walletType === 'dogecoin'
+  const pool = exactScope || sameScope.length > 0 ? sameScope : sameType
   let typed =
     input.walletType === 'bitcoin' && input.addressType
       ? pool.filter((row) => row.address_type === input.addressType)

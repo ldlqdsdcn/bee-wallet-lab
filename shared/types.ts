@@ -3,7 +3,7 @@
  * 命名与移动端 onewallet-app 保持一致：walletType / addressType / rootPath / network。
  */
 
-export type WalletType = 'bitcoin' | 'web3' | 'tron' | 'solana'
+export type WalletType = 'bitcoin' | 'web3' | 'tron' | 'solana' | 'dogecoin'
 
 export type CatalogSource = 'builtin' | 'custom'
 

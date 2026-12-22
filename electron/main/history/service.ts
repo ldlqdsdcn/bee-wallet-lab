@@ -10,6 +10,7 @@ import { latestSyncedBlock, listTransactions, upsertTransaction } from '../db/re
 import { invalidArg, notFound } from '../ipc/registry'
 import { defaultNativeDecimals } from '../catalog/map'
 import { explorerUrlForBitcoin, fetchBitcoinAddressTxs } from '../chain/bitcoin'
+import { fetchDogeAddressTxs } from '../chain/dogecoin'
 import { explorerUrlForEvm } from '../chain/evm'
 import {
   explorerUrlForTron,
@@ -20,6 +21,7 @@ import {
 import { explorerUrlForSolana, fetchSolanaSignatures, fetchSolanaTransaction } from '../chain/solana'
 import { fetchEvmHistory } from './evm'
 import {
+  parseBlockcypherAddressTxs,
   parseEsploraAddressTxs,
   parseSolanaSignatures,
   parseSolanaTransaction,
@@ -52,6 +54,7 @@ function explorerUrl(network: NetworkRecord, txid: string): string | null {
   if (network.walletType === 'bitcoin') return explorerUrlForBitcoin(txid, network.networkScope, network.browser)
   if (network.walletType === 'web3') return explorerUrlForEvm(txid, network.browser, network.chainId)
   if (network.walletType === 'solana') return explorerUrlForSolana(txid, network)
+  if (network.walletType === 'dogecoin') return `https://dogechain.info/tx/${txid}`
   return explorerUrlForTron(txid, network.networkScope, network.browser)
 }
 
@@ -91,6 +94,12 @@ async function fetchForAddress(
   if (network.walletType === 'bitcoin') {
     const payload = await fetchBitcoinAddressTxs(address, network.networkScope)
     return parseEsploraAddressTxs(payload, address, symbol).filter(
+      (item) => startBlock == null || item.blockHeight == null || item.blockHeight >= startBlock,
+    )
+  }
+  if (network.walletType === 'dogecoin') {
+    const payload = await fetchDogeAddressTxs(address)
+    return parseBlockcypherAddressTxs(payload, address, symbol).filter(
       (item) => startBlock == null || item.blockHeight == null || item.blockHeight >= startBlock,
     )
   }

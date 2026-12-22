@@ -342,6 +342,7 @@ export default function WalletsPage() {
                 <option value="bitcoin">Bitcoin</option>
                 <option value="tron">TRON</option>
                 <option value="solana">Solana</option>
+                <option value="dogecoin">Dogecoin</option>
               </Select>
               <Select
                 label={t('common.network')}
@@ -837,6 +838,7 @@ function DeriveBar({
         <option value="bitcoin">Bitcoin</option>
         <option value="tron">TRON</option>
         <option value="solana">Solana</option>
+        <option value="dogecoin">Dogecoin</option>
       </Select>
       <Select
         label={t('common.network')}

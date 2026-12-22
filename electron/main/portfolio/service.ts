@@ -16,11 +16,12 @@ import { loadBalances, upsertBalance } from '../db/repos/balanceRepo'
 import { getNetwork, getToken, listNetworks, listTokens } from '../db/repos/catalogRepo'
 import { loadSettings } from '../db/repos/metaRepo'
 import { findMatchingAccount } from '../db/repos/accountRepo'
-import { getAccount } from '../wallets/service'
+import { ensureMissingDefaultAccounts, getAccount } from '../wallets/service'
 import { BITCOIN_ADDRESS_TYPES } from '../derive/paths'
 import { invalidArg, notFound } from '../ipc/registry'
 import { formatMinor } from '../util/amount'
 import { fetchAddressStats } from '../chain/bitcoin'
+import { fetchDogeAddressStats } from '../chain/dogecoin'
 import { getErc20Balance, getEvmBalance } from '../chain/evm'
 import { getTrc20Balance, getTronAccount } from '../chain/tron'
 import { getSolBalance, getSplBalance } from '../chain/solana'
@@ -55,6 +56,13 @@ async function fetchChainBalance(
 ): Promise<TokenBalance> {
   if (network.walletType === 'bitcoin') {
     const stats = await fetchAddressStats(address, network.networkScope)
+    return {
+      balance: formatMinor(stats.confirmed, token.decimals || 8),
+      unconfirmed: formatMinor(stats.unconfirmed, token.decimals || 8),
+    }
+  }
+  if (network.walletType === 'dogecoin') {
+    const stats = await fetchDogeAddressStats(address)
     return {
       balance: formatMinor(stats.confirmed, token.decimals || 8),
       unconfirmed: formatMinor(stats.unconfirmed, token.decimals || 8),
@@ -223,6 +231,7 @@ const SYMBOL_FALLBACK: Record<string, string> = {
 }
 
 export async function getPortfolioSnapshot(networkPk?: string): Promise<PortfolioSnapshot> {
+  ensureMissingDefaultAccounts()
   const settings = loadSettings()
   const pk = networkPk ?? settings.defaultNetworkPk
   if (!pk) throw invalidArg('还没有可用网络，请先在设置页同步目录')
@@ -415,7 +424,12 @@ async function loadAddressEntries(
   address: string,
   currencyCode: string,
 ): Promise<AssetEntry[]> {
-  const tokenList = network.walletType === 'bitcoin' ? (nativeToken(tokens) ? [nativeToken(tokens)!] : []) : tokens
+  const tokenList =
+    network.walletType === 'bitcoin' || network.walletType === 'dogecoin'
+      ? nativeToken(tokens)
+        ? [nativeToken(tokens)!]
+        : []
+      : tokens
   return mapPool(tokenList, BALANCE_CHUNK, (token) =>
     loadEntry({
       network,
@@ -480,7 +494,7 @@ export async function getAccountPortfolio(accountId: string, networkPk: string):
   const account = getAccount(accountId)
   if (account.walletType !== network.walletType) throw invalidArg('账户与所选网络不匹配')
   const tokens = listTokens(networkPk)
-  if (network.walletType === 'bitcoin') {
+  if (network.walletType === 'bitcoin' || network.walletType === 'dogecoin') {
     const base = nativeToken(tokens)
     if (!base) return []
     return [

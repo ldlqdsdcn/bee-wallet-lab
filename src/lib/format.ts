@@ -29,6 +29,7 @@ export function walletTypeLabel(type: string): string {
   if (type === 'web3') return 'EVM'
   if (type === 'tron') return 'TRON'
   if (type === 'solana') return 'Solana'
+  if (type === 'dogecoin') return 'Dogecoin'
   return 'Bitcoin'
 }
 

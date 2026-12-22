@@ -183,6 +183,12 @@ export function tronApiCandidates(scope: NetworkScope): string[] {
   return [resolveTronApiBase(scope)]
 }
 
+export function dogecoinApiCandidates(): string[] {
+  const network = networkByType('dogecoin', 'mainnet')
+  if (network) return rpcUrlsForNetwork(network)
+  return ['https://api.blockcypher.com/v1/doge/main']
+}
+
 export async function tryRpcUrls<T>(
   urls: string[],
   run: (url: string) => Promise<T>,
@@ -212,6 +218,10 @@ async function pingUrl(network: NetworkRecord, url: string): Promise<void> {
   }
   if (network.walletType === 'bitcoin') {
     await providerGet(`${url}/blocks/tip/height`, undefined, PING_TIMEOUT_MS)
+    return
+  }
+  if (network.walletType === 'dogecoin') {
+    await providerGet(`${url.replace(/\/+$/, '')}`, undefined, PING_TIMEOUT_MS)
     return
   }
   if (network.walletType === 'solana') {

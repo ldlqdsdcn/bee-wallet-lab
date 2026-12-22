@@ -17,7 +17,7 @@ export function normalizeBroadcastRaw(walletType: WalletType, raw: string): stri
     const hex = trimmed.replace(/\s+/g, '')
     return hex.startsWith('0x') ? hex : `0x${hex}`
   }
-  if (walletType === 'bitcoin') return trimmed.replace(/^0x/i, '').replace(/\s+/g, '')
+  if (walletType === 'bitcoin' || walletType === 'dogecoin') return trimmed.replace(/^0x/i, '').replace(/\s+/g, '')
   if (walletType === 'solana') {
     const hex = trimmed.replace(/^0x/i, '').replace(/\s+/g, '')
     if (/^[0-9a-fA-F]+$/.test(hex) && hex.length % 2 === 0 && hex.length >= 16 && !trimmed.includes('=')) {
@@ -32,7 +32,7 @@ export function decodeRawTransaction(walletType: WalletType, raw: string): TxLab
   const text = raw.trim()
   if (!text) throw new Error('原始交易不能为空')
   if (walletType === 'web3') return decodeEvm(text)
-  if (walletType === 'bitcoin') return decodeBitcoin(text)
+  if (walletType === 'bitcoin' || walletType === 'dogecoin') return decodeBitcoin(text, walletType)
   if (walletType === 'solana') return decodeSolana(text)
   return decodeTron(text)
 }
@@ -90,7 +90,7 @@ function decodeEvm(raw: string): TxLabDecoded {
   return result('web3', prefixed, 'hex', signed ? keccak256(prefixed) : null, signed, fields)
 }
 
-function decodeBitcoin(raw: string): TxLabDecoded {
+function decodeBitcoin(raw: string, walletType: WalletType = 'bitcoin'): TxLabDecoded {
   const hex = stripHex(raw)
   if (!/^[0-9a-fA-F]+$/.test(hex) || hex.length < 20 || hex.length % 2 !== 0) {
     throw new Error('Bitcoin 原始交易必须是十六进制')
@@ -116,7 +116,7 @@ function decodeBitcoin(raw: string): TxLabDecoded {
   }
   const txid = bitcoinTxidFromHex(hex)
   return result(
-    'bitcoin',
+    walletType,
     hex,
     'hex',
     txid,

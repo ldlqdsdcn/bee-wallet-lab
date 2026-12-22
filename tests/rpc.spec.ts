@@ -83,5 +83,7 @@ describe('内置节点', () => {
     expect(builtinRpcUrls(sol).some((item) => item.includes('solana.com') || item.includes('publicnode.com'))).toBe(
       true,
     )
+    const doge = { ...network('Mainnet'), walletType: 'dogecoin' as const, networkName: 'Dogecoin' }
+    expect(builtinRpcUrls(doge).some((item) => item.includes('blockcypher.com/v1/doge'))).toBe(true)
   })
 })

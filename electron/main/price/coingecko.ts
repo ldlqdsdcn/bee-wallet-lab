@@ -14,6 +14,7 @@ const SYMBOL_IDS: Record<string, string> = {
   bnb: 'binancecoin',
   usdt: 'tether',
   usdc: 'usd-coin',
+  doge: 'dogecoin',
 }
 
 interface CacheEntry {

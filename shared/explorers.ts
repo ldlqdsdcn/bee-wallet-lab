@@ -37,6 +37,7 @@ export function defaultExplorerOrigin(input: {
   if (input.walletType === 'solana') {
     return input.networkScope === 'testnet' ? 'https://solscan.io?cluster=devnet' : 'https://solscan.io'
   }
+  if (input.walletType === 'dogecoin') return 'https://dogechain.info'
   return EVM_ORIGINS[input.chainId.trim()] ?? null
 }
 

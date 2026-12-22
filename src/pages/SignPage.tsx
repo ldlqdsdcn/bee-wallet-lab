@@ -67,9 +67,11 @@ export default function SignPage() {
             hint={
               account?.walletType === 'bitcoin'
                 ? t('sign.hintBtc')
-                : account?.walletType === 'solana'
-                  ? t('sign.hintSol')
-                  : t('sign.hintEvm')
+                : account?.walletType === 'dogecoin'
+                  ? t('sign.hintDoge')
+                  : account?.walletType === 'solana'
+                    ? t('sign.hintSol')
+                    : t('sign.hintEvm')
             }
             onChange={(e) => setMessage(e.target.value)}
           />
@@ -109,6 +111,7 @@ export default function SignPage() {
             <option value="bitcoin">Bitcoin</option>
             <option value="tron">TRON</option>
             <option value="solana">Solana</option>
+            <option value="dogecoin">Dogecoin</option>
           </Select>
           <Field
             label={t('common.address')}

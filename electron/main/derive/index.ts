@@ -13,6 +13,7 @@ import { bytesToHex, hexToBytes } from '@noble/hashes/utils'
 import type { BitcoinAddressType, DerivedAddress, NetworkScope, WalletType } from '@shared/types'
 import { assertPath, buildPath, resolveAddressType, type PathInput } from './paths'
 import { bitcoinAddressFromPublicKey, wifToPrivateKey } from './bitcoin'
+import { dogecoinAddressFromPublicKey, dogeWifToPrivateKey } from './dogecoin'
 import { evmAddressFromPrivateKey, evmPublicKeyHex } from './evm'
 import { tronAddressFromPrivateKey } from './tron'
 import {
@@ -28,6 +29,7 @@ export * from './bitcoin'
 export * from './evm'
 export * from './tron'
 export * from './solana'
+export * from './dogecoin'
 export * from './evmRange'
 export * from './hdRange'
 
@@ -87,6 +89,11 @@ function addressFor(
       return {
         address: solanaAddressFromPrivateKey(privateKey),
         publicKey: solanaPublicKeyHex(privateKey),
+      }
+    case 'dogecoin':
+      return {
+        address: dogecoinAddressFromPublicKey(compressedPublicKey),
+        publicKey: bytesToHex(compressedPublicKey),
       }
   }
 }
@@ -159,6 +166,8 @@ export function deriveFromPrivateKey(input: ImportKeyInput): ImportedKey {
   let networkScope = input.networkScope
   if (input.walletType === 'solana') {
     privateKey = parseSolanaPrivateKey(raw)
+  } else if (input.walletType === 'dogecoin' && !/^(0x)?[0-9a-fA-F]{64}$/.test(raw)) {
+    privateKey = dogeWifToPrivateKey(raw)
   } else if (input.walletType === 'bitcoin' && !/^(0x)?[0-9a-fA-F]{64}$/.test(raw)) {
     const parsed = wifToPrivateKey(raw)
     privateKey = parsed.privateKey

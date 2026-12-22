@@ -12,9 +12,10 @@ const TYPE_LABEL: Record<WalletType, string> = {
   web3: 'EVM',
   tron: 'TRON',
   solana: 'Solana',
+  dogecoin: 'Dogecoin',
 }
 
-const TYPE_ORDER: WalletType[] = ['bitcoin', 'web3', 'tron', 'solana']
+const TYPE_ORDER: WalletType[] = ['bitcoin', 'web3', 'tron', 'solana', 'dogecoin']
 
 function networkLabel(network: NetworkRecord): string {
   return network.chainName ? `${network.networkName} (${network.chainName})` : network.networkName
@@ -25,6 +26,7 @@ function urlHint(network: NetworkRecord | undefined, t: ReturnType<typeof useT>)
   if (network.walletType === 'bitcoin') return t('nodes.hintBtc')
   if (network.walletType === 'tron') return t('nodes.hintTron')
   if (network.walletType === 'solana') return t('nodes.hintSol')
+  if (network.walletType === 'dogecoin') return t('nodes.hintDoge')
   return t('nodes.hintEvm')
 }
 

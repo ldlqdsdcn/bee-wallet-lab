@@ -12,6 +12,7 @@ import {
   isChecksumValid,
   isTronAddress,
   isSolanaAddress,
+  privateKeyToDogeWif,
   isValidMnemonic,
   masterFingerprint,
   mnemonicToSeed,
@@ -98,6 +99,7 @@ describe('派生路径', () => {
     expect(buildPath({ walletType: 'solana', networkScope: 'testnet', accountIndex: 1 })).toBe(
       "m/44'/501'/1'/0'",
     )
+    expect(buildPath({ walletType: 'dogecoin', networkScope: 'mainnet' })).toBe("m/44'/3'/0'/0/0")
   })
 
   it('accountIndex 与 addressIndex 分别落在第 3、5 层', () => {
@@ -403,5 +405,29 @@ describe('Solana 地址', () => {
     })
     expect(imported.address).toBe(account.address)
     expect(bytesToHex(parseSolanaPrivateKey(encoded))).toBe(bytesToHex(account.privateKey))
+  })
+})
+
+describe('Dogecoin 地址', () => {
+  it('BIP-44 路径 m/44\'/3\'/0\'/0/0 给出 D 开头的 Legacy 地址', () => {
+    const account = derive({ seed: SEED, walletType: 'dogecoin', networkScope: 'mainnet' })
+    expect(account.rootPath).toBe("m/44'/3'/0'/0/0")
+    expect(account.addressType).toBe('p2pkh')
+    expect(account.address.startsWith('D')).toBe(true)
+  })
+
+  it('私钥 1 的地址与 WIF 可往返', () => {
+    const imported = deriveFromPrivateKey({
+      walletType: 'dogecoin',
+      networkScope: 'mainnet',
+      privateKey: '01'.padStart(64, '0'),
+    })
+    expect(imported.address).toBe('DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE')
+    const again = deriveFromPrivateKey({
+      walletType: 'dogecoin',
+      networkScope: 'mainnet',
+      privateKey: privateKeyToDogeWif(imported.privateKey),
+    })
+    expect(again.address).toBe(imported.address)
   })
 })

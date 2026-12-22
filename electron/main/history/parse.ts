@@ -80,6 +80,65 @@ export function parseEsploraAddressTxs(payload: unknown, address: string, symbol
   return out
 }
 
+export function parseBlockcypherAddressTxs(payload: unknown, address: string, symbol = 'DOGE'): HistoryTxDraft[] {
+  const root = asRecord(payload) ?? {}
+  const rows = extractList<unknown>(root.txs ?? payload)
+  const out: HistoryTxDraft[] = []
+  for (const row of rows) {
+    const tx = asRecord(row)
+    if (!tx) continue
+    const txid = asString(tx.hash)
+    if (!txid) continue
+    let received = 0n
+    let sent = 0n
+    let from = ''
+    let to = ''
+    for (const vin of extractList<unknown>(tx.inputs)) {
+      const item = asRecord(vin)
+      if (!item) continue
+      const addrs = extractList<unknown>(item.addresses).map((value) => asString(value)).filter(Boolean)
+      const addr = addrs[0] ?? ''
+      const value = asBigInt(item.output_value)
+      if (!addr) continue
+      if (!from) from = addr
+      if (addrs.some((itemAddr) => sameAddress(itemAddr, address))) sent += value
+    }
+    for (const vout of extractList<unknown>(tx.outputs)) {
+      const item = asRecord(vout)
+      if (!item) continue
+      const addrs = extractList<unknown>(item.addresses).map((value) => asString(value)).filter(Boolean)
+      const addr = addrs[0] ?? ''
+      const value = asBigInt(item.value)
+      if (!addr) continue
+      if (!to && !addrs.some((itemAddr) => sameAddress(itemAddr, address))) to = addr
+      if (addrs.some((itemAddr) => sameAddress(itemAddr, address))) received += value
+    }
+    const fee = asBigInt(tx.fees)
+    const net = received - sent
+    const direction: HistoryTxDraft['direction'] = net >= 0n ? 'receive' : 'send'
+    const outflow = sent - received
+    const amount = direction === 'receive' ? net : outflow > fee ? outflow - fee : outflow
+    if (amount === 0n && sent === 0n && received === 0n) continue
+    const confirmations = asNumber(tx.confirmations, 0)
+    const confirmedAt = asString(tx.confirmed)
+    out.push({
+      txid,
+      direction,
+      fromAddress: from || (direction === 'send' ? address : to),
+      toAddress: to || (direction === 'receive' ? address : from),
+      amountMinor: amount,
+      decimals: 8,
+      symbol,
+      contractAddress: null,
+      feeMinor: fee,
+      status: statusFromFlag(true, confirmations <= 0),
+      blockHeight: typeof tx.block_height === 'number' && tx.block_height > 0 ? tx.block_height : null,
+      timestampMs: confirmedAt ? Date.parse(confirmedAt) || Date.now() : Date.now(),
+    })
+  }
+  return out
+}
+
 export function parseEtherscanTxlist(
   payload: unknown,
   address: string,

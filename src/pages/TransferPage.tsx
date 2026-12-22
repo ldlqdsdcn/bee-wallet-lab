@@ -191,7 +191,9 @@ export default function TransferPage() {
     if (!network) return accounts
     return accounts.filter((item) => {
       if (item.walletType !== network.walletType) return false
-      if (network.walletType === 'bitcoin') return item.networkScope === network.networkScope
+      if (network.walletType === 'bitcoin' || network.walletType === 'dogecoin') {
+        return item.networkScope === network.networkScope
+      }
       return true
     })
   }, [accounts, network])
@@ -451,7 +453,7 @@ export default function TransferPage() {
                 {feeLevel === 'custom' ? (
                   <Field
                     label={
-                      network?.walletType === 'bitcoin'
+                      network?.walletType === 'bitcoin' || network?.walletType === 'dogecoin'
                         ? t('transfer.customBtc')
                         : network?.walletType === 'solana'
                           ? t('transfer.customSol')

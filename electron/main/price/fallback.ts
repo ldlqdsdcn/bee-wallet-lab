@@ -13,6 +13,7 @@ const GATE_PAIRS: Record<string, string> = {
   bitcoin: 'BTC_USDT',
   ethereum: 'ETH_USDT',
   solana: 'SOL_USDT',
+  dogecoin: 'DOGE_USDT',
   tron: 'TRX_USDT',
   binancecoin: 'BNB_USDT',
   'usd-coin': 'USDC_USDT',

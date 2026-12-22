@@ -61,7 +61,7 @@ export function AirdropPayerPicker({
       accountApi.hdKeyList({
         walletId,
         walletType,
-        ...(walletType === 'bitcoin' ? { networkScope } : {}),
+        ...(walletType === 'bitcoin' || walletType === 'dogecoin' ? { networkScope } : {}),
       }),
     ])
       .then(([accountRows, keys]) => {
@@ -69,7 +69,7 @@ export function AirdropPayerPicker({
         setAccounts(
           accountRows.filter((item) => {
             if (item.walletType !== walletType) return false
-            if (walletType === 'bitcoin') return item.networkScope === networkScope
+            if (walletType === 'bitcoin' || walletType === 'dogecoin') return item.networkScope === networkScope
             return true
           }),
         )

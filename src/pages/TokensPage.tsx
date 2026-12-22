@@ -11,9 +11,10 @@ const TYPE_LABEL: Record<WalletType, string> = {
   web3: 'EVM',
   tron: 'TRON',
   solana: 'Solana',
+  dogecoin: 'Dogecoin',
 }
 
-const TYPE_ORDER: WalletType[] = ['bitcoin', 'web3', 'tron', 'solana']
+const TYPE_ORDER: WalletType[] = ['bitcoin', 'web3', 'tron', 'solana', 'dogecoin']
 
 type TokenForm = {
   name: string
@@ -40,6 +41,7 @@ function networkLabel(network: NetworkRecord): string {
 function contractHint(network: NetworkRecord | undefined, t: ReturnType<typeof useT>): string {
   if (!network) return t('tokens.hintNative')
   if (network.walletType === 'bitcoin') return t('tokens.hintBtc')
+  if (network.walletType === 'dogecoin') return t('tokens.hintDoge')
   if (network.walletType === 'tron') return t('tokens.hintTron')
   if (network.walletType === 'solana') return t('tokens.hintSol')
   return t('tokens.hintEvm')
@@ -304,7 +306,7 @@ export default function TokensPage() {
                 value={form.contractAddress}
                 placeholder={contractHint(current, t)}
                 hint={contractHint(current, t)}
-                disabled={current?.walletType === 'bitcoin'}
+                disabled={current?.walletType === 'bitcoin' || current?.walletType === 'dogecoin'}
                 onChange={(e) => patch({ contractAddress: e.target.value })}
               />
             </div>

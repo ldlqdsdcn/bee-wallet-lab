@@ -59,6 +59,9 @@ describe('区块链浏览器地址', () => {
     expect(
       addressExplorerUrl(network({ walletType: 'solana', chainId: 'devnet', networkScope: 'testnet' }), 'SoLxxx'),
     ).toBe('https://solscan.io/account/SoLxxx?cluster=devnet')
+    expect(
+      addressExplorerUrl(network({ walletType: 'dogecoin', chainId: 'Mainnet', networkScope: 'mainnet' }), 'Dxxx'),
+    ).toBe('https://dogechain.info/address/Dxxx')
   })
 
   it('未知 EVM 链回落到目录 browser 字段', () => {
@@ -97,5 +100,8 @@ describe('区块链浏览器地址', () => {
     expect(
       txExplorerUrl(network({ walletType: 'solana', chainId: 'devnet', networkScope: 'testnet' }), 'sig'),
     ).toBe('https://solscan.io/tx/sig?cluster=devnet')
+    expect(txExplorerUrl(network({ walletType: 'dogecoin', chainId: 'Mainnet', networkScope: 'mainnet' }), 'abc')).toBe(
+      'https://dogechain.info/tx/abc',
+    )
   })
 })

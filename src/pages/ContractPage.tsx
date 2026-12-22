@@ -81,7 +81,9 @@ export default function ContractPage() {
     if (!network) return accounts
     return accounts.filter((item) => {
       if (item.walletType !== network.walletType) return false
-      if (network.walletType === 'bitcoin') return item.networkScope === network.networkScope
+      if (network.walletType === 'bitcoin' || network.walletType === 'dogecoin') {
+        return item.networkScope === network.networkScope
+      }
       return true
     })
   }, [accounts, network])

@@ -12,10 +12,10 @@ import type {
 import { defaultExplorerOrigin } from '@shared/explorers'
 import { asBooleanFlag, asNumber, asString } from '../backend/list'
 
-const WALLET_TYPES: WalletType[] = ['bitcoin', 'web3', 'tron', 'solana']
+const WALLET_TYPES: WalletType[] = ['bitcoin', 'web3', 'tron', 'solana', 'dogecoin']
 
 export function defaultNativeDecimals(walletType: WalletType): number {
-  if (walletType === 'bitcoin') return 8
+  if (walletType === 'bitcoin' || walletType === 'dogecoin') return 8
   if (walletType === 'tron') return 6
   if (walletType === 'solana') return 9
   return 18
@@ -25,6 +25,7 @@ export function defaultNativeSymbol(walletType: WalletType, coinEasy?: string | 
   const easy = coinEasy?.trim().toUpperCase()
   if (easy) return easy
   if (walletType === 'bitcoin') return 'BTC'
+  if (walletType === 'dogecoin') return 'DOGE'
   if (walletType === 'tron') return 'TRX'
   if (walletType === 'solana') return 'SOL'
   return 'ETH'
@@ -36,6 +37,7 @@ export function inferWalletType(value: unknown): WalletType | null {
   if (normalized === 'tron' || normalized === 'trx') return 'tron'
   if (normalized === 'web3' || normalized === 'evm' || normalized === 'ethereum') return 'web3'
   if (normalized === 'solana' || normalized === 'sol') return 'solana'
+  if (normalized === 'dogecoin' || normalized === 'doge') return 'dogecoin'
   return normalized ? 'web3' : null
 }
 

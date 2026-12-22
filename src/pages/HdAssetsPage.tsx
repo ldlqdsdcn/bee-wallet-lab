@@ -24,7 +24,12 @@ function hdQuery(walletId: string, network: NetworkRecord, addressType: BitcoinA
   return {
     walletId,
     walletType: network.walletType,
-    ...(network.walletType === 'bitcoin' ? { networkScope: network.networkScope, addressType } : {}),
+    ...(network.walletType === 'bitcoin' || network.walletType === 'dogecoin'
+      ? {
+          networkScope: network.networkScope,
+          addressType: network.walletType === 'dogecoin' ? 'p2pkh' : addressType,
+        }
+      : {}),
   }
 }
 
@@ -293,7 +298,9 @@ export function HdAssetDetailPage() {
       .hdKeyList({
         walletId: currentId,
         walletType: network.walletType,
-        ...(network.walletType === 'bitcoin' ? { networkScope: network.networkScope } : {}),
+        ...(network.walletType === 'bitcoin' || network.walletType === 'dogecoin'
+          ? { networkScope: network.networkScope }
+          : {}),
       })
       .then((rows) => {
         if (!alive) return

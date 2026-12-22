@@ -12,9 +12,10 @@ const TYPE_LABEL: Record<WalletType, string> = {
   web3: 'EVM',
   tron: 'TRON',
   solana: 'Solana',
+  dogecoin: 'Dogecoin',
 }
 
-const TYPE_ORDER: WalletType[] = ['bitcoin', 'web3', 'tron', 'solana']
+const TYPE_ORDER: WalletType[] = ['bitcoin', 'web3', 'tron', 'solana', 'dogecoin']
 
 export function NetworkSwitchDialog({
   onPick,
